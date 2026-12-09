@@ -7,12 +7,12 @@ issueTrackerURL = "${issueTrackerURL}"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_displayName}"
-updateJSONURL = "${updateJSONURL}"
-displayURL = "${displayURL}"
-logoFile = "${mod_id}.png"
-credits = "${credits}"
-authors = "${author}"
 description = '''${description}'''
+authors = "${author}"
+credits = "${credits}"
+logoFile = "${mod_id}.png"
+displayURL = "${displayURL}"
+updateJSONURL = "${updateJSONURL}"
 
 [[mixins]]
 config = "${mod_id}.mixins.json"
@@ -35,8 +35,8 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "forgeconfigapiport"
+modId = "lightconfig"
 mandatory = true
-versionRange = "${fcap_version_range}"
-ordering = "NONE"
+versionRange = "[${lightconfig_version},)"
+ordering = "AFTER"
 side = "BOTH"

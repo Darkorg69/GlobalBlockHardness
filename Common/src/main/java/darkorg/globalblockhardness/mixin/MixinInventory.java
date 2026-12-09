@@ -11,30 +11,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Inventory.class)
 public class MixinInventory {
-    @Inject(at = @At("TAIL"), method = {"getDestroySpeed"}, cancellable = true)
-    public void getDestroySpeed(BlockState pBlockState, CallbackInfoReturnable<Float> pReturn) {
+    @Inject(method = "getDestroySpeed", at = @At("TAIL"), cancellable = true)
+    private void globalblockhardness$getDestroySpeed(BlockState pBlockState, CallbackInfoReturnable<Float> pCallbackInfoReturnable) {
         Block block = pBlockState.getBlock();
+        float multiplier = GlobalBlockHardnessConfig.getMultiplier(block);
 
-        // Check if block should be overridden
-        if (GlobalBlockHardnessConfig.override.containsKey(block)) {
-            pReturn.setReturnValue(pReturn.getReturnValue() / GlobalBlockHardnessConfig.override.get(block));
-            return;
+        if (multiplier <= 0.0F) {
+            pCallbackInfoReturnable.setReturnValue(Float.MAX_VALUE);
+        } else if (multiplier != 1.0F) {
+            pCallbackInfoReturnable.setReturnValue(pCallbackInfoReturnable.getReturnValue() / multiplier);
         }
-
-        // Check if whitelist is enabled
-        if (GlobalBlockHardnessConfig.SERVER.whitelistEnabled.get()) {
-            // Apply global settings only if block is in whitelist
-            if (!GlobalBlockHardnessConfig.whitelist.contains(block)) {
-                return; // Skip modifying block's hardness
-            }
-        } else {
-            // Apply global settings only if block is not in blacklist
-            if (GlobalBlockHardnessConfig.blacklist.contains(block)) {
-                return; // Skip modifying block's hardness
-            }
-        }
-
-        // Apply global settings
-        pReturn.setReturnValue(pReturn.getReturnValue() / GlobalBlockHardnessConfig.SERVER.blockHardnessMultiplier.get().floatValue());
     }
 }

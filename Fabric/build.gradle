@@ -1,66 +1,109 @@
 plugins {
-    id 'java'
-    id 'idea'
-    id 'fabric-loom' version '1.5-SNAPSHOT'
+    id 'fabric-loom' version '1.19-SNAPSHOT'
 }
 
 base {
-    archivesName = "${mod_id}-${minecraft_version}-fabric-${mod_version}"
+    archivesName = "${mod_id}-${minecraft_version}-fabric"
+}
+
+repositories {
+    maven { url = 'https://jitpack.io' }
+    maven {
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org'
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = "https://maven.terraformersmc.com/releases/"
+    }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
 
-    //mappings loom.officialMojangMappings()
     mappings loom.layered() {
         officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_mc}:${parchment_version}@zip")
+        parchment("org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip")
     }
 
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    //modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    modImplementation "com.github.Darkorg69.LightConfig:lightconfig-fabric:${lightconfig_version}"
 
-    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+    // The JitPack Light Config Fabric artifact does not bundle night-config, so provide it in dev.
+    implementation "com.electronwill.night-config:core:${nightconfig_version}"
+    implementation "com.electronwill.night-config:toml:${nightconfig_version}"
 
-    compileOnly project(':Common')
-
-    modCompileOnlyApi("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-    modCompileOnlyApi("mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}")
-
+    modRuntimeOnly("com.terraformersmc:modmenu:${modmenu_version}") {
+        exclude(module: "fabric-api")
+    }
+    modRuntimeOnly("curse.maven:jade-324717:${jade_fabric}")
+    modRuntimeOnly("curse.maven:mezzconfig-1689768:${mezzconfig_fabric}")
     modRuntimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
-
-    modApi "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${fcap_version}"
 }
 
 loom {
-    if (project(':Common').file("src/main/resources/${mod_id}.accesswidener").exists()) {
-        accessWidenerPath.set(project(':Common').file("src/main/resources/${mod_id}.accesswidener"))
-    }
-
     mixin {
         defaultRefmapName.set("${mod_id}.refmap.json")
+        useLegacyMixinAp.set(true)
     }
 
     runs {
         client {
             client()
-            setConfigName("Client")
-            ideConfigGenerated(true)
-            runDir("run")
+            getDisplayName().set("Client")
+            getGenerateRunConfig().set(true)
+            getRunDirectory().set(getProject().file("run"))
         }
         server {
             server()
-            setConfigName("Server")
-            ideConfigGenerated(true)
-            runDir("run")
+            getDisplayName().set("Server")
+            getGenerateRunConfig().set(true)
+            getRunDirectory().set(getProject().file("run"))
         }
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    source(project(":Common").sourceSets.main.allSource)
+sourceSets {
+    main {
+        java { srcDir '../Common/src/main/java' }
+        resources { srcDir '../Common/src/main/resources' }
+    }
 }
 
-processResources {
-    from project(":Common").sourceSets.main.resources
+tasks.withType(JavaExec).configureEach {
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    })
+}
+
+def fabricLibs = rootProject.layout.buildDirectory.dir("libs/fabric")
+def commonLibs = rootProject.layout.buildDirectory.dir("libs/common")
+
+remapJar {
+    destinationDirectory.set(fabricLibs)
+}
+tasks.register('fabricSourcesJar', Jar) {
+    archiveBaseName = "${mod_id}-${minecraft_version}-fabric"
+    archiveClassifier = 'sources'
+    destinationDirectory.set(fabricLibs)
+    from sourceSets.main.allSource
+}
+
+tasks.register('commonJar', Jar) {
+    archiveBaseName = "${mod_id}-${minecraft_version}-common"
+    destinationDirectory.set(commonLibs)
+    from(sourceSets.main.output) {
+        include 'darkorg/globalblockhardness/**'
+    }
+}
+tasks.register('commonSourcesJar', Jar) {
+    archiveBaseName = "${mod_id}-${minecraft_version}-common"
+    archiveClassifier = 'sources'
+    destinationDirectory.set(commonLibs)
+    from fileTree('../Common/src/main/java')
+}
+
+tasks.named('assemble') {
+    dependsOn 'fabricSourcesJar', 'commonJar', 'commonSourcesJar'
 }

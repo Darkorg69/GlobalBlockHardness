@@ -1,5 +1,6 @@
 package darkorg.globalblockhardness;
 
+import darkorg.globalblockhardness.config.GlobalBlockHardnessConfig;
 import darkorg.globalblockhardness.platform.Services;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,6 @@ public class GlobalBlockHardnessCommon {
 
     public static void init() {
         GlobalBlockHardnessCommon.LOGGER.debug("Hello from Common init on {}! we are currently in a {} environment!", Services.PLATFORM.getPlatformName(), Services.PLATFORM.getEnvironmentName());
-        Services.CONFIG_LOADER.loadConfigs();
+        GlobalBlockHardnessConfig.registerAll();
     }
 }

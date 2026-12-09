@@ -1,11 +1,10 @@
-plugins {
-    id "org.jetbrains.gradle.plugin.idea-ext" version "1.1.7"
-}
-
 subprojects {
     apply plugin: 'java'
 
+    group = project.property('project_group')
+    version = project.property('mod_version')
     java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+    java.withSourcesJar()
 
     jar {
         from(rootProject.file("LICENSE")) {
@@ -25,61 +24,72 @@ subprojects {
         }
     }
 
+    sourcesJar {
+        from(rootProject.file("LICENSE")) {
+            rename { "${it}_${mod_displayName}" }
+        }
+    }
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        maven { url = "https://dvs1.progwml6.com/files/maven/" }
+        maven { url = "https://maven.blamejared.com/" }
+        maven { url = "https://modmaven.dev" }
+        maven { url = "https://www.cursemaven.com" }
+    }
+
     tasks.withType(JavaCompile).configureEach {
         it.options.encoding = 'UTF-8'
         it.options.getRelease().set(17)
     }
 
-    repositories {
-        mavenCentral()
-        maven {
-            name = 'Sponge / Mixin'
-            url = 'https://repo.spongepowered.org/repository/maven-public/'
-        }
-        maven {
-            name = 'BlameJared Maven (JEI / CraftTweaker / Bookshelf)'
-            url = 'https://maven.blamejared.com'
-        }
-        maven {
-            name = "Fuzs Mod Resources"
-            url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
-        }
-    }
-
     processResources {
-        def expandProps = [
-                //Project
-                "project_group"                : project.group, //Else we target the task's group
-                //Mod
-                "mod_id"                       : "${mod_id}",
-                "mod_version"                  : "${mod_version}",
-                "mod_displayName"              : "${mod_displayName}",
-                //Minecraft
-                "minecraft_version"            : "${minecraft_version}",
-                "minecraft_version_range"      : "${minecraft_version_range}",
-                //Common
-                "author"                       : "${author}",
-                "license"                      : "${license}",
-                "credits"                      : "${credits}",
-                "description"                  : "${mod_description}",
-                "displayURL"                   : "${displayURL}",
-                "issueTrackerURL"              : "${issueTrackerURL}",
-                "updateJSONURL"                : "${updateJSONURL}",
-                //Forge
-                "forge_version"                : "${forge_version}",
-                "forge_loader_version_range"   : "${forge_loader_version_range}",
-                //Fabric
-                "fabric_version"               : "${fabric_version}",
-                "fabric_loader_version"        : "${fabric_loader_version}",
-                //NeoForge
-                "neoforge_version"             : "${neoforge_version}",
-                "neoforge_loader_version_range": "${neoforge_loader_version_range}",
-                //Dependencies
-                "fcap_version"                 : "${fcap_version}",
-                "fcap_version_range"           : "${fcap_version_range}"]
-        filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', '*.mixins.json']) {
-            expand expandProps
+        def properties = ["projectGroup"              : project.group,
+                          //Mod
+                          "mod_id"                    : mod_id,
+                          "mod_version"               : mod_version,
+                          "mod_displayName"           : mod_displayName,
+                          //Minecraft
+                          "minecraft_version"         : minecraft_version,
+                          "minecraft_version_range"   : minecraft_version_range,
+                          //Common
+                          "author"                    : author,
+                          "license"                   : license,
+                          "credits"                   : credits,
+                          "description"               : mod_description,
+                          "displayURL"                : displayURL,
+                          "issueTrackerURL"           : issueTrackerURL,
+                          "sources"                   : sources,
+                          "updateJSONURL"             : updateJSONURL,
+                          //Forge
+                          "forge_version"             : forge_version,
+                          "forge_loader_version_range": forge_loader_version_range,
+                          //Fabric
+                          "fabric_version"            : fabric_version,
+                          "fabric_loader_version"     : fabric_loader_version,
+                          //Dependencies
+                          "lightconfig_version"       : lightconfig_version,
+                          "nightconfig_version"       : nightconfig_version,
+                          //Parchment
+                          "parchment_version"         : parchment_version,
+                          //Optional Dependencies
+                          "modmenu_version"           : modmenu_version,
+                          "jei_version"               : jei_version,
+                          //Curse maven
+                          "jade_forge"                : jade_forge,
+                          "jade_fabric"               : jade_fabric,
+                          "mezzconfig_forge"          : mezzconfig_forge,
+                          "mezzconfig_fabric"         : mezzconfig_fabric]
+
+        filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', '*.mixins.json', 'update.json']) {
+            expand(properties)
         }
-        inputs.properties(expandProps)
+
+        inputs.properties(properties)
     }
+}
+
+tasks.register('clean', Delete) {
+    delete layout.buildDirectory
 }
