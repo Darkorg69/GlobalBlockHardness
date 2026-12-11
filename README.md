@@ -14,8 +14,8 @@
 This mod makes breaking blocks easier or harder.
 
 **Requires Light Config:**
-[![CurseForge](https://img.shields.io/badge/CurseForge-Light%20Config-F16436?logo=curseforge)](https://www.curseforge.com/minecraft/mc-mods/lightconfig)
-[![Modrinth](https://img.shields.io/badge/Modrinth-Light%20Config-1BD96A?logo=modrinth)](https://modrinth.com/mod/lightconfig)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Light%20Config-F16436?logo=curseforge)](https://www.curseforge.com/minecraft/mc-mods/light-config)
+[![Modrinth](https://img.shields.io/badge/Modrinth-Light%20Config-1BD96A?logo=modrinth)](https://modrinth.com/mod/light-config)
 
 ![](https://i.ibb.co/q9ZCqmY/line.png)
 
